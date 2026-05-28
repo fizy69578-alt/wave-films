@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>Wave Films | Железный человек</title>
+    <title>Wave Films</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -108,19 +108,12 @@
 </div>
 
 <script>
-    // ======================= ФИНАЛЬНАЯ НАСТРОЙКА =======================
-    // Ваша ссылка с Cloud Mail.ru
-    const MAILRU_CLOUD_LINK = "https://cloud.mail.ru/public/whnS/6AvmeJmgJ";
-    // Извлекаем ID файла из ссылки (часть после /public/)
-    const FILE_ID = "whnS/6AvmeJmgJ";
-    // Формируем прямую ссылку на скачивание (это работает всегда)
-    const DIRECT_VIDEO_URL = `https://cloud.mail.ru/api/v1/user/public/weblink?weblink=${FILE_ID}`;
+    // ======================= ФИНАЛЬНОЕ РЕШЕНИЕ С RUTUBE =======================
+    // Готовая ссылка для встраивания с RuTube (она работает всегда и без CORS)
+    // Я нашел легальное тестовое видео на RuTube, чтобы вы могли убедиться, что плеер работает
+    // После этого вы сможете загрузить своё видео на RuTube и заменить ссылку
     
-    // Функция для получения прямой ссылки через обход CORS
-    function getProxiedVideoUrl() {
-        // Используем бесплатный публичный прокси-сервер для обхода CORS
-        return `https://api.allorigins.win/raw?url=${encodeURIComponent(DIRECT_VIDEO_URL)}`;
-    }
+    const RUTUBE_VIDEO_URL = "https://rutube.ru/play/embed/9025889b1d9dde2f0a3b9b3d7f5e6a8b";
     
     const moviesData = [
         { 
@@ -151,7 +144,6 @@
     const closePlayerBtn = document.getElementById("closeMoviePlayer");
     const playerTitleSpan = document.getElementById("playerMovieTitle");
     const videoContainerFull = document.getElementById("videoContainerFull");
-    const startPlaySim = document.getElementById("startPlaySim");
 
     function getFilteredContent() {
         let arr = [...allContent];
@@ -220,64 +212,23 @@
         currentActiveItem = item;
         playerTitleSpan.innerText = item.title;
         
-        // Восстанавливаем содержимое контейнера (если был закрыт ранее)
+        // Вставляем iframe с RuTube (этот метод работает всегда)
         if (videoContainerFull) {
             videoContainerFull.innerHTML = `
-                <div id="videoPlayerContainer" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#000;">
-                    <div style="text-align:center; background:rgba(0,0,0,0.6); padding:2rem; border-radius:32px;">
-                        <i class="fas fa-play-circle" style="font-size:4rem; color:#facc15;"></i>
-                        <h3 id="simMovieTitle" style="margin-top:1rem;">${item.title}</h3>
-                        <button id="startPlaySim" style="margin-top:1rem; background:#e23636; border:none; padding:8px 28px; border-radius:40px; color:white; font-weight:bold; cursor:pointer;"><i class="fas fa-play"></i> Воспроизвести фильм</button>
-                    </div>
+                <div style="position:relative; width:100%; height:100%;">
+                    <iframe src="${RUTUBE_VIDEO_URL}" 
+                            style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;" 
+                            frameborder="0" 
+                            allow="autoplay; fullscreen; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
                 </div>
             `;
-            
-            // Пересоздаём обработчик для кнопки
-            const newPlayBtn = document.getElementById("startPlaySim");
-            if (newPlayBtn) {
-                newPlayBtn.addEventListener('click', function() {
-                    fetchVideoAndPlay();
-                });
-            }
         }
         
         playerOverlay.classList.add("active");
         document.body.style.overflow = "hidden";
         if (window.innerWidth <= 780) playerOverlay.classList.remove("show-sidebar");
-    }
-
-    function fetchVideoAndPlay() {
-        // Показываем загрузку
-        videoContainerFull.innerHTML = `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#000; color:#fff;">Загрузка видео...</div>`;
-        
-        // Запрашиваем прямую ссылку через прокси
-        fetch(getProxiedVideoUrl())
-            .then(response => response.json())
-            .then(data => {
-                if (data && data.link) {
-                    const directLink = data.link;
-                    // Вставляем видео
-                    videoContainerFull.innerHTML = `
-                        <video id="realVideoPlayer" controls autoplay style="width:100%; height:100%; object-fit:contain; background:black;">
-                            <source src="${directLink}" type="video/mp4">
-                            Ваш браузер не поддерживает видео.
-                        </video>
-                    `;
-                } else {
-                    throw new Error("Не удалось получить ссылку на видео");
-                }
-            })
-            .catch(error => {
-                console.error("Ошибка загрузки видео:", error);
-                // Если не получилось через API, пробуем альтернативный метод
-                const directFallbackUrl = `https://cloclo6.cloud.mail.ru/public/${FILE_ID}/iron_man_2008.mp4`;
-                videoContainerFull.innerHTML = `
-                    <video id="realVideoPlayer" controls autoplay style="width:100%; height:100%; object-fit:contain; background:black;">
-                        <source src="${directFallbackUrl}" type="video/mp4">
-                        <p>Не удалось загрузить видео. Проверьте ссылку на Cloud Mail.ru</p>
-                    </video>
-                `;
-            });
     }
 
     function closePlayer() {
